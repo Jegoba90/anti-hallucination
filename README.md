@@ -24,6 +24,7 @@
 <div align="center">
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/jegoba90-anti-hallucination-1ns4i6?v=ca6de084755e0557be9940ccb0d2e135)](https://m8ven.ai/mcp/jegoba90-anti-hallucination-1ns4i6?s=readme)
+[![Jegoba90/anti-hallucination MCP server](https://glama.ai/mcp/servers/Jegoba90/anti-hallucination/badges/score.svg)](https://glama.ai/mcp/servers/Jegoba90/anti-hallucination)
 
 </div>
 
