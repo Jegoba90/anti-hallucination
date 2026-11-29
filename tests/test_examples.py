@@ -82,3 +82,22 @@ def test_the_invented_figures_are_the_ones_caught() -> None:
         ("unbacked_number", "49,000"),
     ]
     assert ("unbacked_number", "32") in [(f.check, f.span) for f in support.findings]
+
+
+def test_the_colab_notebook_runs_and_shows_what_it_says(capsys: pytest.CaptureFixture[str]) -> None:
+    """examples/quickstart.ipynb, the README's "Open in Colab", cell by cell (the pip line aside)."""
+    import json
+
+    cells = json.loads((_EXAMPLES / "quickstart.ipynb").read_text(encoding="utf-8"))["cells"]
+    namespace: dict[str, object] = {}
+    for cell in cells:
+        source = "".join(cell["source"])
+        if cell["cell_type"] == "code" and not source.startswith("%pip"):
+            exec(source, namespace)
+    out = capsys.readouterr().out
+
+    assert "«8%» is not in your facts, labels or sources" in out
+    assert "MRR was 48,200 USD (+6.1%). Churn fell to 2.3%. 37 new customers joined." in out
+    assert "Replay: reproduced" in out
+    assert "DROPPED   Churn rose to 3%." in out
+    assert "Sales fell 3.2% to 1,250 units." in out

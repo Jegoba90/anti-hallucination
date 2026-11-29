@@ -14,6 +14,7 @@
 <p align="center">
   <a href="https://pypi.org/project/antihallucination/"><img src="https://img.shields.io/pypi/v/antihallucination?style=flat-square&amp;color=2563eb" alt="PyPI version"></a>
   <a href="https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Jegoba90%2Fanti-hallucination/versions/latest"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fregistry.modelcontextprotocol.io%2Fv0.1%2Fservers%2Fio.github.Jegoba90%252Fanti-hallucination%2Fversions%2Flatest&amp;query=%24.server.version&amp;label=MCP%20Registry&amp;style=flat-square&amp;color=2563eb" alt="Official MCP Registry version"></a>
+  <a href="https://colab.research.google.com/github/Jegoba90/anti-hallucination/blob/main/examples/quickstart.ipynb"><img src="https://img.shields.io/badge/try_it-in_Colab-f9ab00?style=flat-square&amp;logo=googlecolab&amp;logoColor=white" alt="Try it in Colab"></a>
   <a href="https://github.com/Jegoba90/anti-hallucination/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Jegoba90/anti-hallucination/tests.yml?branch=main&amp;style=flat-square&amp;label=tests" alt="Tests"></a>
   <a href="https://pypi.org/project/antihallucination/"><img src="https://img.shields.io/badge/python-3.11%2B-3776ab?style=flat-square" alt="Python 3.11 or newer"></a>
   <a href="https://github.com/Jegoba90/anti-hallucination/blob/main/LICENSE"><img src="https://img.shields.io/github/license/Jegoba90/anti-hallucination?style=flat-square" alt="MIT license"></a>
@@ -34,6 +35,16 @@
   <a href="#what-it-checks">Checks</a> &nbsp;·&nbsp;
   <a href="https://github.com/Jegoba90/anti-hallucination/blob/main/CONTRIBUTING.md">Contribute</a>
 </p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Jegoba90/anti-hallucination/main/assets/demo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Jegoba90/anti-hallucination/main/assets/demo.svg">
+    <img src="https://raw.githubusercontent.com/Jegoba90/anti-hallucination/main/assets/demo.svg" alt="An AI wrote: In October 2026, MRR grew 8% to $49,000 thanks to the new pricing page. Churn fell to 2.3%. We added 37 new customers, and growth will continue next month. The data says MRR was 48,200 USD, up 6.1%. verify() replaces the first sentence (8% and 49,000 are not in the data, and the cause is not recorded), keeps the churn sentence, and replaces the last one (an unbacked trend and a forecast). What goes out: MRR was 48,200 USD (+6.1%). Churn fell to 2.3%. 37 new customers joined. Plus a receipt that replays the decisions." width="100%">
+  </picture>
+</p>
+
+<p align="center"><sub>Real output of <code>antihallucination verify examples/saas/written_by_an_ai.txt --data examples/saas/data.json</code>. No model, no API key.</sub></p>
 
 ## Reports built from your data
 
@@ -56,7 +67,9 @@ installs `httpx` for optional calls to model providers.
 
 ## Quick start
 
-**Python 3.11+** · The example below runs locally without an API key.
+**Python 3.11+** · The example below runs locally without an API key. To try it
+without installing anything, open the
+[notebook in Colab](https://colab.research.google.com/github/Jegoba90/anti-hallucination/blob/main/examples/quickstart.ipynb).
 
 ```bash
 pip install antihallucination
@@ -189,6 +202,24 @@ has the numbers.
 One case is still slow in the library: data that gives thousands of facts the
 same subject, named in thousands of sentences (4,000 of each take 17 s). The
 service stops any request at its time limit.
+
+## Why not ask another model to check?
+
+A model used as a judge reads the text and the data and says whether they
+agree. It can judge meaning, and this layer does not replace it. For figures,
+though, it brings back what you are trying to remove:
+
+| | Another model as judge | Anti-Hallucination |
+|---|---|---|
+| Who writes the figures | The writer types them; the judge reads them afterwards | Python fills them from your facts (`compose()`) |
+| Same input, same decision | Not guaranteed: sampling and model updates change answers | Yes: the rules are Python, and `replay()` reruns a receipt to show it |
+| Cost and data | A model call per check; the text and the data go to a provider | Runs locally on the standard library: no call, no key |
+| Why a sentence failed | A judgment in prose | A named check and the words that failed: «8%» is not in your facts |
+| What it can judge | Meaning, paraphrase, tone | Figures, directions, names, forecasts, certainty, causes, data in each sentence |
+
+If you need both, use both: a judge for meaning, these checks for the
+figures. [Scope and limitations](#scope-and-limitations) lists what the rules
+miss.
 
 ## Examples
 
@@ -416,6 +447,8 @@ plus minimal-install and installed-wheel checks. The
 lists what was found before v0.3.0, how each point was fixed, and what remains.
 
 ## Contributing
+
+If it caught a number for you, a ⭐ on the repository helps others find it.
 
 Found a phrasing the checks miss? Have a report that needs a clearer decision?
 [Open an issue](https://github.com/Jegoba90/anti-hallucination/issues/new/choose)

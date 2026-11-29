@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="600" viewBox="0 0 980 600" role="img" aria-labelledby="title desc">
+  <title id="title">Anti-Hallucination on a real AI answer</title>
+  <desc id="desc">What the AI wrote: In October 2026, MRR grew 8% to $49,000 thanks to the new pricing page. Churn fell to 2.3%. We added 37 new customers, and growth will continue next month. Your data: MRR 48,200 USD, MRR change +6.1%, churn 2.3%, churn change -0.4 points, 37 new customers. verify() checks each sentence with no model: the first sentence is replaced because 8% and 49,000 are not in your data and 'thanks to' states a cause the data does not record; 'Churn fell to 2.3%.' is kept; the last sentence is replaced because 'growth' claims a move no data backs and 'will' and 'next month' forecast. What goes out: MRR was 48,200 USD (+6.1%). Churn fell to 2.3%. 37 new customers joined. Plus a receipt that replay() reruns.</desc>
+  <!-- Same drawing as demo-dark.svg; only the palette in <style> differs. -->
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    .fg { fill: #1f2328; }
+    .muted { fill: #59636e; }
+    .accent { fill: #0969da; }
+    .ok { fill: #1a7f37; }
+    .warn { fill: #9a6700; }
+    .bad { fill: #d1242f; font-weight: 600; text-decoration: underline; }
+    .x { fill: #d1242f; font-weight: 700; }
+    .h { font-size: 15px; font-weight: 600; }
+    .big { font-size: 14.5px; }
+    .b { font-size: 13.5px; }
+    .m { font-size: 12.5px; }
+    .mark { font-size: 13px; font-weight: 700; }
+    .strong { font-weight: 600; }
+    .box { fill: #f6f8fa; stroke: #d1d9e0; stroke-width: 1; }
+    .out { fill: #ddf4ff; stroke: #0969da; stroke-width: 2; }
+    .rule { stroke: #d1d9e0; stroke-width: 1; }
+  </style>
+  <rect class="box" x="10" y="10" width="596" height="150" rx="10"/>
+  <text class="sans fg h" x="26" y="38">What the AI wrote</text>
+  <text class="sans fg big" x="26" y="72">In October 2026, MRR grew <tspan class="bad">8%</tspan> to <tspan class="bad">$49,000</tspan> <tspan class="bad">thanks to the new</tspan></text>
+  <text class="sans fg big" x="26" y="96"><tspan class="bad">pricing page</tspan>. Churn fell to 2.3%. We added 37 new customers,</text>
+  <text class="sans fg big" x="26" y="120">and <tspan class="bad">growth will continue next month</tspan>.</text>
+  <text class="sans muted m" x="26" y="146">Reads fine. Two figures, a cause, a trend and a forecast are not in the data.</text>
+  <rect class="box" x="622" y="10" width="348" height="150" rx="10"/>
+  <text class="sans fg h" x="638" y="38">Your data</text>
+  <text class="mono muted m" x="638" y="66">mrr</text>
+  <text class="mono accent m" x="954" y="66" text-anchor="end">48,200 USD</text>
+  <text class="mono muted m" x="638" y="86">mrr_change</text>
+  <text class="mono accent m" x="954" y="86" text-anchor="end">+6.1%</text>
+  <text class="mono muted m" x="638" y="106">churn</text>
+  <text class="mono accent m" x="954" y="106" text-anchor="end">2.3%</text>
+  <text class="mono muted m" x="638" y="126">churn_change</text>
+  <text class="mono accent m" x="954" y="126" text-anchor="end">-0.4 pp</text>
+  <text class="mono muted m" x="638" y="146">new_customers</text>
+  <text class="mono accent m" x="954" y="146" text-anchor="end">37</text>
+  <text class="sans muted b" x="26" y="190"><tspan class="accent">verify()</tspan> checks each sentence against your data. No model, no API call.</text>
+  <rect class="box" x="10" y="202" width="960" height="282" rx="10"/>
+  <text class="mono warn mark" x="26" y="230">↺ replaced</text>
+  <text class="sans fg b" x="128" y="230">In October 2026, MRR grew 8% to $49,000 thanks to the new pricing page.</text>
+  <text class="mono muted m" x="128" y="252"><tspan class="x">✗ </tspan>«8%» is not in your facts, labels or sources</text>
+  <text class="mono muted m" x="128" y="272"><tspan class="x">✗ </tspan>«49,000» is not in your facts, labels or sources</text>
+  <text class="mono muted m" x="128" y="292"><tspan class="x">✗ </tspan>«thanks to» states a cause your data does not record</text>
+  <text class="mono m" x="128" y="314"><tspan class="accent">→ </tspan><tspan class="fg">MRR was 48,200 USD (+6.1%).</tspan></text>
+  <line class="rule" x1="26" y1="330" x2="954" y2="330"/>
+  <text class="mono ok mark" x="26" y="356">✓ kept</text>
+  <text class="sans fg b" x="128" y="356">Churn fell to 2.3%.</text>
+  <line class="rule" x1="26" y1="372" x2="954" y2="372"/>
+  <text class="mono warn mark" x="26" y="398">↺ replaced</text>
+  <text class="sans fg b" x="128" y="398">We added 37 new customers, and growth will continue next month.</text>
+  <text class="mono muted m" x="128" y="420"><tspan class="x">✗ </tspan>«growth» claims a move that no change fact or source backs</text>
+  <text class="mono muted m" x="128" y="440"><tspan class="x">✗ </tspan>«will», «next month» forecast; the text may only describe the data</text>
+  <text class="mono m" x="128" y="462"><tspan class="accent">→ </tspan><tspan class="fg">37 new customers joined.</tspan></text>
+  <rect class="out" x="10" y="500" width="960" height="90" rx="10"/>
+  <text class="sans fg h" x="26" y="528">What goes out</text>
+  <text class="sans fg big strong" x="26" y="556">MRR was 48,200 USD (+6.1%). Churn fell to 2.3%. 37 new customers joined.</text>
+  <text class="mono muted m" x="26" y="578">+ receipt sha256:3369136642c5…  replay() reruns it and gets the same decisions</text>
+</svg>

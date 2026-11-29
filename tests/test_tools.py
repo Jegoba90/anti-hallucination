@@ -3,7 +3,8 @@
 tools/compare_versions.py compares this checkout's decisions with a git ref's
 on random inputs; tools/timing.py shows how check time grows with the input.
 Run here on a few inputs each, so they do not rot between the changes that
-need them.
+need them. tools/demo_image.py draws the README's demo, held here to what the
+command really prints.
 """
 
 import shutil
@@ -54,3 +55,34 @@ def test_timing_says_when_a_shape_is_refused() -> None:
 
     assert done.returncode == 0, done.stderr
     assert "refused" in done.stdout
+
+
+def test_the_readme_demo_is_what_the_command_prints() -> None:
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import demo_image
+    finally:
+        sys.path.remove(str(ROOT / "tools"))
+    done = _run(
+        "-m", "antihallucination", "verify", "examples/saas/written_by_an_ai.txt", "--data", "examples/saas/data.json"
+    )
+    drawn = (ROOT / "assets" / "demo.svg").read_text(encoding="utf-8")
+
+    assert drawn == demo_image.build(demo_image.LIGHT, "demo-dark.svg"), "run python tools/demo_image.py"
+    assert (ROOT / "assets" / "demo-dark.svg").read_text(encoding="utf-8") == demo_image.build(
+        demo_image.DARK, "demo.svg"
+    )
+    assert done.returncode == 1
+    for line in [
+        "«8%» is not in your facts, labels or sources",
+        "«49,000» is not in your facts, labels or sources",
+        "«thanks to» states a cause your data does not record",
+        "«growth» claims a move that no change fact or source backs",
+        "→ MRR was 48,200 USD (+6.1%).",
+        "✓ kept      Churn fell to 2.3%.",
+        "→ 37 new customers joined.",
+        "MRR was 48,200 USD (+6.1%). Churn fell to 2.3%. 37 new customers joined.",
+        "Receipt: sha256:3369136642c5",
+    ]:
+        assert line in done.stdout, line
+    assert "«will» forecasts" in done.stdout and "«next month» forecasts" in done.stdout
