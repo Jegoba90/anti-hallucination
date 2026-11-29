@@ -28,11 +28,13 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#your-data">Your data</a> &nbsp;·&nbsp;
   <a href="#examples">Examples</a> &nbsp;·&nbsp;
   <a href="#use-with-mcp">MCP setup</a> &nbsp;·&nbsp;
   <a href="#run-it-as-a-service">Service</a> &nbsp;·&nbsp;
   <a href="#what-it-checks">Checks</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Jegoba90/anti-hallucination/blob/main/CONTRIBUTING.md">Contribute</a>
+  <a href="https://github.com/Jegoba90/anti-hallucination/blob/main/CONTRIBUTING.md">Contribute</a> &nbsp;·&nbsp;
+  <a href="https://github.com/Jegoba90/anti-hallucination/blob/main/docs/guia-rapida.md">Guía en español</a>
 </p>
 
 <p align="center">
@@ -66,9 +68,94 @@ installs `httpx` for optional calls to model providers.
 
 ## Quick start
 
-**Python 3.11+** · The example below runs locally without an API key. To try it
-without installing anything, open the
-[notebook in Colab](https://colab.research.google.com/github/Jegoba90/anti-hallucination/blob/main/examples/quickstart.ipynb).
+Three ways in, from nothing to install to Python. None needs an API key.
+
+### In your browser, with nothing to install
+
+1. Open the [notebook in Colab](https://colab.research.google.com/github/Jegoba90/anti-hallucination/blob/main/examples/quickstart.ipynb).
+   A Google account is enough.
+2. Choose **Runtime → Run all**, or the **▷ Run all** button. If Colab warns
+   that the notebook was not written by Google, choose **Run anyway**.
+3. Read the output under **2. Check it**: what happened to each sentence and
+   why. To try your own sentence, edit `my_text` under **4** and run that cell
+   with its **▷** button.
+
+### From Claude, with no code
+
+Claude Desktop (the app, not the website) or Claude Code calls the checks for
+you. Set it up once:
+
+1. Install [uv](https://docs.astral.sh/uv/), which downloads and runs the
+   server. On macOS or Linux, in a terminal:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   On Windows, in PowerShell:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+2. Connect the server.
+
+   - **Claude Desktop:** open Settings from the app's menu, not from a chat:
+     on macOS, **Claude → Settings…** in the top bar; on Windows, the **☰**
+     menu at the top left → **File → Settings**. Go to **Developer → Edit
+     Config**, paste this into the file and save it. If the file already has
+     `"mcpServers"`, add only the `"anti-hallucination"` entry inside it.
+
+     ```json
+     {
+       "mcpServers": {
+         "anti-hallucination": {
+           "command": "uvx",
+           "args": ["--with", "antihallucination[mcp]", "antihallucination", "mcp"]
+         }
+       }
+     }
+     ```
+
+   - **Claude Code:** run
+
+     ```bash
+     claude mcp add --transport stdio --scope user anti-hallucination -- uvx --with "antihallucination[mcp]" antihallucination mcp
+     ```
+
+3. Quit Claude Desktop completely, from its menu or the system tray and not
+   just the window, and open it again. The server shows up under the chat
+   box's **+** button (**Add files, connectors, and more**) → **Connectors**.
+   In Claude Code, `claude mcp list` shows it as connected.
+4. Ask in plain words, with your figures. To have a text written:
+
+   > Here are my numbers: September sales 1,240 units, October sales 1,440
+   > units, and 37 new customers in October. Use anti-hallucination to write
+   > a two-sentence summary for my team.
+
+   To check a text you already have:
+
+   > Check this text with anti-hallucination against my numbers. Text: "In
+   > October sales rose 20% to 1,500 units, thanks to the new website." My
+   > numbers: September sales 1,240 units, October sales 1,440 units.
+
+   You get the text, what happened to each sentence and why, and a receipt.
+   In a test with Claude Code, Claude had the server compute the 16.1% rise
+   both times instead of working it out itself, and the check caught “20%”,
+   “1,500” and “thanks to”.
+
+If the server does not show up, run the command from the configuration in a
+terminal: `uvx --with "antihallucination[mcp]" antihallucination mcp`. If it
+starts and waits in silence, it works: stop it with Ctrl+C and restart Claude.
+If the terminal cannot find `uvx`, open a new terminal after installing uv. If
+Claude Desktop still cannot find it, put the full path that `which uvx`
+(macOS, Linux) or `where uvx` (Windows) prints in `"command"`. Claude
+Desktop's logs are in `~/Library/Logs/Claude` on macOS and
+`%APPDATA%\Claude\logs` on Windows.
+
+### From Python
+
+**Python 3.11+** · The example below runs locally.
 
 ```bash
 pip install antihallucination
@@ -130,6 +217,78 @@ Source text, labels, and your brief can still contain numbers.
 Prefer another provider? `OpenAICompatibleWriter.openai(model)`,
 `.groq(model)`, and `.ollama(model)` use the same writing pipeline. You can
 also pass any function with the signature `(system, prompt) -> str`.
+
+## Your data
+
+The checks know only what you give them: your figures (facts), texts of yours
+the report may use as they are (labels), and the sentence to write when a
+sentence about a subject fails (fallbacks). With Claude, you write your
+numbers in the chat and Claude fills this in. In Python and on the command
+line, you write it:
+
+```json
+{
+  "locale": "en",
+  "facts": [
+    {"name": "sales_sep", "value": 1240, "unit": "units", "subject": "sales"},
+    {"name": "sales_oct", "value": 1440, "unit": "units", "subject": "sales"},
+    {"name": "sales_change", "compute": "percent_change", "from": "sales_sep", "to": "sales_oct", "subject": "sales"},
+    {"name": "new_customers", "value": 37, "subject": "customers"}
+  ],
+  "labels": [{"name": "month", "text": "October"}],
+  "fallbacks": {"sales": "Sales were {sales_oct} ({sales_change:signed})."}
+}
+```
+
+| Key of a fact | What it is |
+|---|---|
+| `name` | Your name for it, with no spaces. Placeholders use it: `{sales_oct}` |
+| `value` | The bare number: `1440`, not `"1,440 units"`. Python writes it in the text's format |
+| `unit` | `units`, `USD`, `%`, `pp`… |
+| `subject` | What it measures, in the words the text uses (`"sales"`), so that “sales rose” is checked against it. One word or a list |
+| `change` | `true` when the value is itself a change, a rise or a fall |
+| `decimals` | How many decimals Python writes |
+| `compute`, `from`, `to` | A change computed here from two facts: `"percent_change"` or `"difference"`. Nobody types it |
+
+Saved as `data.json`, it checks a text with
+`antihallucination verify text.txt --data data.json`. For “In October sales
+rose 20% to 1,500 units. We added 37 new customers.”, the first sentence is
+replaced by “Sales were 1,440 units (+16.1%).” and the second is kept. The
+service takes the same object as `data`.
+
+A label can also be chosen from a fact by thresholds (“a slight decline”), and
+`sources`, `known_names` and `checks` hold cited documents, the names a text
+may use, and checks to switch off.
+[`antihallucination/data.py`](https://github.com/Jegoba90/anti-hallucination/blob/main/antihallucination/data.py)
+documents every key. The checks trust these values: they make the text say
+what your data says, not make your data right.
+
+### From a database or a spreadsheet
+
+The checks connect to nothing. Your code reads the figures and hands them
+over, so the model never touches them:
+
+```python
+import sqlite3
+
+from antihallucination import Fact, percent_change, verify
+
+db = sqlite3.connect("sales.db")  # or your Postgres, MySQL... connection
+units = dict(db.execute("SELECT month, units FROM sales WHERE month IN ('2026-09', '2026-10')"))
+
+sep = Fact("sales_sep", units["2026-09"], unit="units", subject="sales")
+oct_ = Fact("sales_oct", units["2026-10"], unit="units", subject="sales")
+change = percent_change("sales_change", sep, oct_, subject="sales")
+
+report = verify("In October sales rose 20% to 1,500 units.", [sep, oct_, change], locale="en")
+print([(finding.check, finding.span) for finding in report.findings])
+# [('unbacked_number', '20%'), ('unbacked_number', '1,500')]
+```
+
+With `write()` instead of `verify()`, a model drafts the text with
+placeholders, and the figures go from your database into the text without
+passing through the model. Without code, export the query or the spreadsheet
+to CSV and paste it into the chat with Claude.
 
 ## How it works
 
@@ -239,45 +398,21 @@ written with figures. The test suite checks their expected outputs.
 Use the same checks from Claude Code, Claude Desktop, or another MCP client.
 The server exposes four tools and makes no model or network calls itself. It
 is listed in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Jegoba90%2Fanti-hallucination/versions/latest)
-as `io.github.Jegoba90/anti-hallucination`.
-
-**Claude Code** with [uv](https://docs.astral.sh/uv/), which fetches the package on first run:
-
-```bash
-claude mcp add --transport stdio --scope user anti-hallucination -- uvx --with "antihallucination[mcp]" antihallucination mcp
-```
-
-**Claude Code** with pip:
+as `io.github.Jegoba90/anti-hallucination`. The setup with uv for Claude
+Desktop and Claude Code is in [Quick start](#from-claude-with-no-code), step by
+step. With pip instead of uv:
 
 ```bash
 pip install "antihallucination[mcp]"
 claude mcp add --transport stdio --scope user anti-hallucination -- python -m antihallucination.mcp_server
 ```
 
-<details>
-<summary><strong>Claude Desktop configuration</strong></summary>
-
-Add this to `claude_desktop_config.json`:
-
-```json
-{
-  "mcpServers": {
-    "anti-hallucination": {
-      "command": "uvx",
-      "args": ["--with", "antihallucination[mcp]", "antihallucination", "mcp"]
-    }
-  }
-}
-```
-
-The file is in `%APPDATA%\Claude\` on Windows and
-`~/Library/Application Support/Claude/` on macOS. With pip instead of uv, use
-`"command": "python"` and `"args": ["-m", "antihallucination.mcp_server"]`,
-with the Python where you installed the extra; this may be `python3` or an
-absolute path. `antihallucination mcp` and `antihallucination-mcp` launch the
-same server.
-
-</details>
+In Claude Desktop's configuration, the same server is `"command": "python"`
+with `"args": ["-m", "antihallucination.mcp_server"]`, run by the Python where
+you installed the extra: `python3` or an absolute path, depending on the
+system. The file is `claude_desktop_config.json`, in `%APPDATA%\Claude\` on
+Windows and in `~/Library/Application Support/Claude/` on macOS.
+`antihallucination mcp` and `antihallucination-mcp` launch the same server.
 
 | Tool | Purpose |
 |---|---|
@@ -414,7 +549,8 @@ antihallucination write --data examples/saas/data.json --brief "A short monthly 
 ```
 
 `python -m antihallucination` works too. The data file holds facts, labels,
-sources, fallbacks, and known names; its format is documented in
+sources, fallbacks, and known names, as in [Your data](#your-data); every key
+is documented in
 [`antihallucination/data.py`](https://github.com/Jegoba90/anti-hallucination/blob/main/antihallucination/data.py).
 Exit codes: `0` all sentences passed, `1` checks failed, `2` invalid input,
 `3` writer failure.
